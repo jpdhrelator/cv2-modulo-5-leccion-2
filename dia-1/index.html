@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M5 L2 — Actividad: ES6+ en JavaScript</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:     #0b0b09;
+      --paper:   #f5f0e8;
+      --cream:   #ede8dc;
+      --gold:    #c8952a;
+      --gold-lt: #f0c040;
+      --dim:     #7a7568;
+      --border:  #d5cfc2;
+
+      /* colores por tema ES6 */
+      --c-es6:   #1a5a2a;
+      --c-dom:   #1a3a7a;
+      --c-async: #7a1a1a;
+      --c-obj:   #5a3a1a;
+      --c-coll:  #3a1a7a;
+      --c-final: #1a4040;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── GRAIN TEXTURE ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: .6;
+    }
+
+    /* ─── MASTHEAD ─── */
+    header {
+      border-bottom: 3px double var(--ink);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 48px;
+      border-bottom: 1px solid var(--ink);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .masthead-main {
+      padding: 36px 48px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      align-items: center;
+    }
+
+    .masthead-label {
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .masthead-label span { display: block; }
+    .masthead-label .pill {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 2px 10px;
+      border-radius: 2px;
+      font-size: 10px;
+      letter-spacing: .1em;
+      width: fit-content;
+    }
+
+    .masthead-title {
+      text-align: center;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0 48px;
+    }
+
+    .masthead-title h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.02em;
+    }
+
+    .masthead-title h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .masthead-title .subtitle {
+      font-size: 12px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .masthead-right { text-align: right; }
+
+    .masthead-right .big-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--border);
+      line-height: 1;
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 48px 80px;
+    }
+
+    /* ─── SECTION LABEL ─── */
+    .section-rule {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 48px 0 28px;
+    }
+
+    .section-rule::before,
+    .section-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--ink);
+    }
+
+    .section-rule h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ─── INTRO BOX ─── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      margin-bottom: 40px;
+    }
+
+    .intro-cell {
+      background: var(--paper);
+      padding: 24px 28px;
+    }
+
+    .intro-cell h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .intro-cell p, .intro-cell li { font-size: 13.5px; color: #3a3730; line-height: 1.65; }
+
+    .intro-cell ul {
+      list-style: none;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .intro-cell ul li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .intro-cell ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 11px;
+      top: 4px;
+      line-height: 1;
+    }
+
+    /* ─── GITHUB STEPS ─── */
+    .github-steps {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 28px 32px;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .github-steps h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--gold-lt);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .step {
+      border-left: 2px solid var(--gold);
+      padding-left: 12px;
+    }
+
+    .step .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .step .step-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold-lt);
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      font-size: 12px;
+      color: #b0a898;
+      line-height: 1.5;
+    }
+
+    .step code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      background: rgba(255,255,255,.08);
+      padding: 1px 5px;
+      border-radius: 2px;
+      color: var(--gold-lt);
+    }
+
+    /* ─── EXERCISE CARD ─── */
+    .exercise {
+      margin-bottom: 32px;
+      border: 1px solid var(--ink);
+      position: relative;
+    }
+
+    .ex-header {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      align-items: stretch;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .ex-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .ex-title-wrap {
+      padding: 14px 20px;
+    }
+
+    .ex-title-wrap h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .ex-title-wrap .scenario {
+      font-size: 12px;
+      color: var(--dim);
+      font-style: italic;
+    }
+
+    .ex-tags {
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      border-left: 1px solid var(--ink);
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+    }
+
+    .tag.es6   { color: var(--c-es6); }
+    .tag.dom   { color: var(--c-dom); }
+    .tag.async { color: var(--c-async); }
+    .tag.obj   { color: var(--c-obj); }
+    .tag.coll  { color: var(--c-coll); }
+    .tag.final { color: var(--c-final); }
+
+    .ex-body {
+      padding: 20px 24px;
+      background: #faf7f2;
+    }
+
+    .context-box {
+      background: var(--cream);
+      border-left: 3px solid var(--ink);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      font-style: italic;
+      color: #4a4540;
+    }
+
+    .reqs h4 {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .req-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .req-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      top: 3px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .req-list li strong { font-weight: 600; }
+
+    .req-list li .detail {
+      display: block;
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 3px;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      background: rgba(0,0,0,.07);
+      padding: 1px 5px;
+      border-radius: 2px;
+    }
+
+    /* ─── HINT ─── */
+    .hint-wrap {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      background: var(--cream);
+    }
+
+    summary {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--dim);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    summary::before {
+      content: '▸';
+      font-size: 10px;
+      transition: transform .2s;
+    }
+
+    details[open] summary::before { transform: rotate(90deg); }
+
+    .hint-content {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #4a4540;
+      line-height: 1.65;
+      border-top: 1px solid var(--border);
+    }
+
+    .hint-content ul {
+      list-style: none;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .hint-content ul li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #4a4540;
+    }
+
+    .hint-content ul li::before {
+      content: '·';
+      position: absolute;
+      left: 4px;
+      color: var(--gold);
+      font-size: 16px;
+      top: 0;
+      line-height: 1.4;
+    }
+
+    /* ─── FINAL PROJECT ─── */
+    .final-project {
+      border: 2px solid var(--ink);
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    .final-project::before {
+      content: 'PROYECTO FINAL';
+      position: absolute;
+      top: -11px;
+      left: 20px;
+      background: var(--paper);
+      padding: 0 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .15em;
+      color: var(--gold);
+    }
+
+    .final-header {
+      padding: 28px 28px 20px;
+      border-bottom: 1px solid var(--ink);
+      background: var(--cream);
+    }
+
+    .final-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .final-header .sub {
+      font-size: 13px;
+      color: var(--dim);
+      font-style: italic;
+    }
+
+    .final-body { padding: 24px 28px; }
+
+    .final-reqs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .req-group {
+      border: 1px solid var(--border);
+      background: var(--paper);
+    }
+
+    .req-group-header {
+      padding: 10px 16px;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .req-group-body {
+      padding: 16px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #3a3730;
+    }
+
+    .check-list li::before {
+      content: '☐';
+      position: absolute;
+      left: 0;
+      top: 1px;
+      font-size: 13px;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .check-list li code { font-size: 11.5px; }
+
+    /* ─── SNIPPET ─── */
+    .snippet {
+      background: #1a1d27;
+      color: #c9d1d9;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      padding: 14px 18px;
+      margin: 12px 0;
+      border-radius: 0;
+      overflow-x: auto;
+      border-left: 3px solid var(--gold);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 3px double var(--ink);
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 720px) {
+      .masthead-main { grid-template-columns: 1fr; text-align: center; gap: 16px; }
+      .masthead-title { border: none; padding: 0; }
+      .masthead-right { text-align: center; }
+      .masthead-label { align-items: center; }
+      .intro-grid { grid-template-columns: 1fr; }
+      .final-reqs-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .ex-tags { display: none; }
+      .container { padding: 0 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════ HEADER ════════════════════════════ -->
+<header>
+  <div class="masthead-top">
+    <span>Talento Digital · Frontend — 2° Semestre 2026</span>
+    <span>Módulo 5 · JavaScript Avanzado</span>
+    <span>Lección 2 — ES6+</span>
+  </div>
+  <div class="masthead-main">
+    <div class="masthead-label">
+      <span>Actividad práctica</span>
+      <span class="pill">Alumno</span>
+      <span style="margin-top: 8px;">6 mini-ejercicios</span>
+      <span>+ 1 proyecto final</span>
+    </div>
+    <div class="masthead-title">
+      <h1>JavaScript<br><em>ES6+</em></h1>
+      <div class="subtitle">Características modernas del lenguaje</div>
+    </div>
+    <div class="masthead-right">
+      <div class="big-num">L2</div>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════ CONTAINER ════════════════════════════ -->
+<div class="container">
+
+  <!-- ── Intro ── -->
+  <div class="section-rule" style="margin-top: 40px;"><h2>Antes de comenzar</h2></div>
+
+  <div class="intro-grid">
+    <div class="intro-cell">
+      <h3>¿Qué vas a practicar?</h3>
+      <p>Las características de ES6+ en escenarios distintos a los vistos en clase. El objetivo es que <strong>apliques el concepto en un contexto nuevo</strong>, no que copies el ejemplo.</p>
+      <ul>
+        <li>let, const, arrow, template literals</li>
+        <li>Parámetros por defecto y destructuring</li>
+        <li>Spread, Rest y shorthand de objetos</li>
+        <li>Set, Map y colecciones</li>
+        <li>Promesas y async/await</li>
+      </ul>
+    </div>
+    <div class="intro-cell">
+      <h3>Cómo trabajar</h3>
+      <ul>
+        <li>Crea un archivo <code>.js</code> por ejercicio (o un solo <code>main.js</code></li>
+        <li>Ejecuta con <code>node archivo.js</code> o en la consola del navegador</li>
+        <li>Los mini-ejercicios son independientes entre sí</li>
+        <li>El proyecto final integra todo lo aprendido</li>
+        <li>Las pistas son opcionales — trata de resolverlo solo primero</li>
+        <li>Comenta tu código: explica el <em>por qué</em>, no el <em>qué</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── GitHub Pages ── -->
+  <div class="github-steps">
+    <h3>Publicar en GitHub Pages</h3>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Crear repositorio</div>
+        <p>Crea un repositorio público llamado <code>m5-l2-es6</code> en tu cuenta de GitHub.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Estructura</div>
+        <p>Carpeta raíz: <code>index.html</code> + carpeta <code>ejercicios/</code> con un <code>.js</code> por mini-ejercicio.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Activar Pages</div>
+        <p>Settings → Pages → Deploy from branch → <code>main</code> → <code>/ (root)</code> → Save.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Compartir URL</div>
+        <p>Entrega la URL de GitHub Pages: <code>usuario.github.io/m5-l2-es6</code> en el formulario del módulo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MINI EJERCICIOS ════════════════════ -->
+  <div class="section-rule"><h2>Mini Ejercicios — ES6 Aplicado</h2></div>
+
+  <!-- ── Mini 1: Refactoriza ── -->
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">1</div>
+      <div class="ex-title-wrap">
+        <h3>Refactoriza este código antiguo</h3>
+        <div class="scenario">Escenario — te entregan código ES5 heredado y debes modernizarlo a ES6+</div>
+      </div>
+      <div class="ex-tags">
+        <span class="tag es6">let / const</span>
+        <span class="tag es6">arrow</span>
+        <span class="tag es6">template</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="context-box">
+        Una empresa tiene código antiguo que calcula el IMC (Índice de Masa Corporal) y genera un reporte. Tu trabajo: modernizarlo sin cambiar la lógica.
+      </div>
+      <div class="reqs">
+        <h4>Instrucciones</h4>
+        <ul class="req-list">
+          <li>
+            <strong>Analiza el código entregado</strong> (ver snippet de abajo) e identifica todos los problemas ES5.
+          </li>
+          <li>
+            <strong>Reemplaza todos los <code>var</code></strong> por <code>let</code> o <code>const</code> según corresponda. Justifica tu elección en un comentario.
+            <span class="detail">¿La variable se reasigna después de ser declarada? → <code>let</code>. ¿No se reasigna? → <code>const</code>.</span>
+          </li>
+          <li>
+            <strong>Convierte las funciones tradicionales</strong> a arrow functions donde sea apropiado.
+            <span class="detail">Ojo: las funciones que usan <code>this</code> de su propio contexto NO deben convertirse a arrow.</span>
+          </li>
+          <li>
+            <strong>Reemplaza todas las concatenaciones con <code>+</code></strong> por template literals.
+          </li>
+          <li>
+            <strong>Ejecuta el resultado</strong> y verifica que el output sea idéntico al original.
+          </li>
+        </ul>
+      </div>
+
+      <pre class="snippet">/* ── CÓDIGO ORIGINAL ES5 — no modificar este bloque, trabaja en tu archivo ── */
+var ALTURA_MAX = 2.5;  // metros
+var PESO_MIN   = 20;   // kg
+
+function calcularIMC(peso, altura) {
+  var imc = peso / (altura * altura);
+  return imc.toFixed(1);
+}
+
+function clasificarIMC(imc) {
+  var resultado;
+  if (imc < 18.5) {
+    resultado = 'Bajo peso';
+  } else if (imc < 25) {
+    resultado = 'Normal';
+  } else if (imc < 30) {
+    resultado = 'Sobrepeso';
+  } else {
+    resultado = 'Obesidad';
+  }
+  return resultado;
+}
+
+var personas = [
+  { nombre: 'Ana',   peso: 60, altura: 1.65 },
+  { nombre: 'Luis',  peso: 90, altura: 1.75 },
+  { nombre: 'María', peso: 45, altura: 1.60 }
+];
+
+var i;
+for (i = 0; i < personas.length; i++) {
+  var p     = personas[i];
+  var imc   = calcularIMC(p.peso, p.altura);
+  var clase = clasificarIMC(parseFloat(imc));
+  console.log(p.nombre + ': IMC = ' + imc + ' (' + clase + ')');
+}
+</pre>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — por dónde empezar</summary>
+          <div class="hint-content">
+            <ul>
+              <li>Primero identifica qué variables se reasignan (candidatas a <code>let</code>) y cuáles solo se definen una vez (candidatas a <code>const</code>).</li>
+              <li><code>ALTURA_MAX</code> y <code>PESO_MIN</code> son constantes — son <code>const</code> por convención (mayúsculas también es una señal).</li>
+              <li>El loop <code>for</code> puede convertirse a <code>for...of</code> o <code>.forEach()</code> con arrow.</li>
+              <li><code>calcularIMC</code> no usa <code>this</code> — puede ser arrow: <code>const calcularIMC = (peso, altura) => ...</code></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mini 2: Cafetería ── -->
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">2</div>
+      <div class="ex-title-wrap">
+        <h3>Pedidos de una cafetería</h3>
+        <div class="scenario">Escenario — una cafetería necesita calcular y resumir pedidos con configuración flexible</div>
+      </div>
+      <div class="ex-tags">
+        <span class="tag es6">defaults</span>
+        <span class="tag es6">destructuring</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="context-box">
+        La cafetería permite personalizar cada pedido: bebida, tamaño, extras y azúcar. No todos los campos son obligatorios — los opcionales tienen valores por defecto.
+      </div>
+      <div class="reqs">
+        <h4>Instrucciones</h4>
+        <ul class="req-list">
+          <li>
+            <strong>Crea la función <code>calcularPedido</code></strong> que recibe un objeto y lo destructura <em>directamente en los parámetros</em>:
+            <span class="detail">Firma esperada: <code>function calcularPedido({ bebida, tamaño = 'mediano', extras = [], azucar = true })</code></span>
+          </li>
+          <li>
+            <strong>La función retorna un string</strong> con el resumen completo del pedido, incluyendo todos los campos (usen template literals).
+            <span class="detail">Ejemplo: <code>"Cappuccino grande | extras: [leche extra, vainilla] | azúcar: sí"</code></span>
+          </li>
+          <li>
+            <strong>Crea 4 pedidos distintos:</strong>
+            <span class="detail">Pedido 1: solo la bebida. Pedido 2: bebida + tamaño. Pedido 3: bebida + extras + sin azúcar. Pedido 4: todo completo.</span>
+          </li>
+          <li>
+            <strong>Muestra cada pedido</strong> con <code>console.log</code> y un prefijo de número de orden.
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — destructuring en parámetros</summary>
+          <div class="hint-content">
+            <ul>
+              <li>Destructurar en el parámetro: <code>function fn({ a, b = 'default' }) { ... }</code> — la función recibe un objeto y extrae las propiedades con sus defaults automáticamente.</li>
+              <li>Para mostrar los extras: <code>extras.length > 0 ? extras.join(', ') : 'ninguno'</code></li>
+              <li>Si <code>extras = []</code> es el default, puedes agregar extras pasando el array: <code>{ bebida: 'café', extras: ['canela'] }</code></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mini 3: Playlist ── -->
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">3</div>
+      <div class="ex-title-wrap">
+        <h3>App de música: Playlists</h3>
+        <div class="scenario">Escenario — una app de streaming necesita combinar y crear playlists sin mutar los datos originales</div>
+      </div>
+      <div class="ex-tags">
+        <span class="tag es6">spread</span>
+        <span class="tag es6">rest</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="context-box">
+        En aplicaciones reales, los datos son inmutables: nunca modificas el array original, siempre creas uno nuevo. Spread es la herramienta para esto.
+      </div>
+      <div class="reqs">
+        <h4>Instrucciones</h4>
+        <ul class="req-list">
+          <li>
+            <strong>Define 3 arrays de canciones</strong> (al menos 3 canciones cada uno): <code>rock</code>, <code>pop</code>, <code>electro</code>.
+            <span class="detail">Cada canción puede ser un string simple: <code>'Bohemian Rhapsody - Queen'</code></span>
+          </li>
+          <li>
+            <strong>Combina los tres</strong> en un array <code>todasLasCanciones</code> usando spread. Los arrays originales NO deben modificarse.
+            <span class="detail">Verifica con <code>console.log</code> que el largo de cada original sigue igual.</span>
+          </li>
+          <li>
+            <strong>Crea la función <code>crearPlaylist(nombre, ...canciones)</code></strong> que use rest y retorne un objeto con el nombre y el array de canciones.
+            <span class="detail">El objeto retornado debe tener: <code>{ nombre, canciones, total }</code></span>
+          </li>
+          <li>
+            <strong>Agrega canciones a una playlist existente sin mutar la original:</strong>
+            <span class="detail">Crea <code>playlistExpandida</code> usando spread sobre la original más canciones nuevas.</span>
+          </li>
+          <li>
+            <strong>Muestra con <code>console.log</code>:</strong> la playlist creada y su versión expandida. Confirma que la original no cambió.
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — spread para inmutabilidad</summary>
+          <div class="hint-content">
+            <ul>
+              <li>Combinar arrays: <code>const combinado = [...arr1, ...arr2, ...arr3]</code></li>
+              <li>Expandir playlist: <code>const nueva = { ...playlistOriginal, canciones: [...playlistOriginal.canciones, 'nueva canción'] }</code></li>
+              <li>Rest en parámetros: <code>function crearPlaylist(nombre, ...canciones)</code> — todo lo que viene después de <code>nombre</code> queda en el array <code>canciones</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mini 4: Asistencia ── -->
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">4</div>
+      <div class="ex-title-wrap">
+        <h3>Registro de asistencia</h3>
+        <div class="scenario">Escenario — sistema de control de asistencia para un curso con detección de llegadas tarde</div>
+      </div>
+      <div class="ex-tags">
+        <span class="tag coll">Set</span>
+        <span class="tag coll">Map</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="context-box">
+        Un profesor necesita registrar quiénes asistieron (sin contar duplicados si entran y salen) y cuántas veces llegó tarde cada alumno.
+      </div>
+      <div class="reqs">
+        <h4>Instrucciones</h4>
+        <ul class="req-list">
+          <li>
+            <strong>Crea un <code>Set</code> de presentes</strong> y agrega 10 nombres con al menos 3 repetidos. Muestra cuántos alumnos únicos hay.
+            <span class="detail">El Set elimina duplicados automáticamente — eso es exactamente lo que necesitas.</span>
+          </li>
+          <li>
+            <strong>Crea un <code>Map</code> de tardanzas</strong> donde la clave es el nombre del alumno y el valor es cuántas veces llegó tarde.
+          </li>
+          <li>
+            <strong>Implementa la función <code>marcarTarde(nombre)</code></strong> que incrementa el contador en el Map (o lo inicializa en 1 si no existe).
+          </li>
+          <li>
+            <strong>Implementa <code>getTardes(nombre)</code></strong> que retorna cuántas tardanzas tiene un alumno (0 si no está en el Map).
+          </li>
+          <li>
+            <strong>Implementa <code>alumnosMasTardes()</code></strong> que retorna el nombre del alumno con más tardanzas.
+            <span class="detail">Itera el Map con <code>.forEach()</code> o <code>for...of</code> sobre <code>mapa.entries()</code>.</span>
+          </li>
+          <li>
+            <strong>Prueba todo:</strong> marca tarde a varios alumnos (algunos más de una vez), consulta sus tardanzas y muestra el más tardón.
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — Map para contadores</summary>
+          <div class="hint-content">
+            <ul>
+              <li>Patrón contador con Map: <code>mapa.set(clave, (mapa.get(clave) || 0) + 1)</code></li>
+              <li>Para iterar un Map: <code>for (const [nombre, veces] of mapa.entries()) { ... }</code></li>
+              <li>Para encontrar el máximo: una variable <code>maxNombre</code> y <code>maxVeces = 0</code>, actualízalas en cada iteración.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mini 5: Utils ── -->
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">5</div>
+      <div class="ex-title-wrap">
+        <h3>Módulo de utilidades</h3>
+        <div class="scenario">Escenario — construye un objeto utilitario reutilizable que otros módulos de tu app usarán</div>
+      </div>
+      <div class="ex-tags">
+        <span class="tag obj">shorthand</span>
+        <span class="tag es6">arrow</span>
+        <span class="tag obj">métodos</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="context-box">
+        En aplicaciones reales, se agrupan funciones de utilidad en un objeto o módulo. Aquí practicarás shorthand de métodos y arrow functions dentro de objetos.
+      </div>
+      <div class="reqs">
+        <h4>Instrucciones</h4>
+        <ul class="req-list">
+          <li>
+            <strong>Crea el objeto <code>utils</code></strong> usando la sintaxis de método shorthand (<code>fn() {}</code>) o arrow según convenga.
+          </li>
+          <li>
+            <strong>Implementa <code>capitalize(str)</code></strong> — retorna el string con la primera letra en mayúscula y el resto en minúscula.
+            <span class="detail">Ejemplo: <code>utils.capitalize('hOLA MUNDO')</code> → <code>'Hola mundo'</code></span>
+          </li>
+          <li>
+            <strong>Implementa <code>truncar(str, max = 50)</code></strong> — si el string supera <code>max</code> caracteres, lo corta y agrega <code>'...'</code>.
+            <span class="detail">Ejemplo: <code>utils.truncar('texto muy largo', 10)</code> → <code>'texto muy ...'</code></span>
+          </li>
+          <li>
+            <strong>Implementa <code>formatearPrecio(num, moneda = 'CLP')</code></strong> — formatea un número como precio con puntos de miles.
+            <span class="detail">Pista: <code>num.toLocaleString('es-CL')</code> hace el trabajo pesado. Agrega el símbolo de moneda.</span>
+          </li>
+          <li>
+            <strong>Implementa <code>agruparPor(array, propiedad)</code></strong> — agrupa un array de objetos en un objeto donde cada clave es un valor único de la propiedad.
+            <span class="detail">Ejemplo: <code>agruparPor(productos, 'categoria')</code> → <code>{ 'electrónica': [...], 'ropa': [...] }</code></span>
+          </li>
+          <li>
+            <strong>Prueba cada método con al menos 2 casos distintos</strong> (uno con defaults, uno explícito).
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — agruparPor con reduce</summary>
+          <div class="hint-content">
+            <ul>
+              <li><code>array.reduce((grupos, item) => ({ ...grupos, [item[prop]]: [...(grupos[item[prop]] || []), item] }), {})</code></li>
+              <li>Para capitalize: <code>str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()</code></li>
+              <li>Para truncar: <code>str.length > max ? str.slice(0, max) + '...' : str</code></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mini 6: Promesas ── -->
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">6</div>
+      <div class="ex-title-wrap">
+        <h3>Flujo de autenticación</h3>
+        <div class="scenario">Escenario — simula un proceso de login de 3 pasos encadenados con promesas</div>
+      </div>
+      <div class="ex-tags">
+        <span class="tag async">Promise</span>
+        <span class="tag async">.then</span>
+        <span class="tag async">.catch</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="context-box">
+        Autenticar un usuario implica pasos secuenciales: verificar credenciales, obtener permisos, y cargar el dashboard. Si cualquier paso falla, todo el proceso se detiene.
+      </div>
+      <div class="reqs">
+        <h4>Instrucciones</h4>
+        <ul class="req-list">
+          <li>
+            <strong>Crea 3 funciones que retornen promesas con <code>setTimeout</code>:</strong>
+            <span class="detail"><code>verificarUsuario(id)</code> → resuelve con <code>{ id, nombre, email }</code> o rechaza si <code>id &lt; 0</code>.</span>
+            <span class="detail"><code>obtenerPermisos(usuario)</code> → resuelve con <code>{ ...usuario, permisos: ['leer', 'escribir'] }</code> o rechaza si el usuario es <code>null</code>.</span>
+            <span class="detail"><code>cargarDashboard(datos)</code> → resuelve con el mensaje <code>'Dashboard listo para {nombre}'</code>.</span>
+          </li>
+          <li>
+            <strong>Encadena las 3 promesas con <code>.then()</code></strong> para que el resultado de cada una alimente la siguiente.
+          </li>
+          <li>
+            <strong>Agrega un <code>.catch()</code> al final</strong> de la cadena para capturar cualquier error.
+          </li>
+          <li>
+            <strong>Prueba el flujo exitoso</strong> con un id válido (ej: <code>id = 5</code>).
+          </li>
+          <li>
+            <strong>Prueba el flujo con fallo</strong>: usa un id negativo para que <code>verificarUsuario</code> rechace. El <code>.catch()</code> debe capturarlo.
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — encadenamiento de then</summary>
+          <div class="hint-content">
+            <ul>
+              <li>El valor que retorna el callback de <code>.then()</code> se convierte en el valor resuelto para el siguiente <code>.then()</code>.</li>
+              <li>Si el callback retorna una promesa, el siguiente <code>.then()</code> espera que esa promesa resuelva.</li>
+              <li>Patrón: <code>verificarUsuario(5).then(u => obtenerPermisos(u)).then(d => cargarDashboard(d)).catch(e => console.log(e.message))</code></li>
+              <li>El <code>.catch()</code> al final captura errores de <em>cualquier</em> promesa en la cadena.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════ PROYECTO FINAL ════════════════════════ -->
+  <div class="section-rule"><h2>Proyecto Final</h2></div>
+
+  <div class="final-project">
+    <div class="final-header">
+      <h2>Task Manager ES6+</h2>
+      <div class="sub">Gestor de tareas que integra todas las características ES6+ vistas en la lección</div>
+    </div>
+    <div class="final-body">
+
+      <div class="context-box" style="margin-bottom: 24px;">
+        Construye un sistema de gestión de tareas usando <strong>clases ES6</strong>, <strong>private fields</strong>, <strong>Set y Map</strong>, <strong>destructuring</strong>, <strong>spread</strong>, <strong>async/await</strong> y todos los demás conceptos de la lección. El objetivo es integrarlos de forma natural, no forzada.
+      </div>
+
+      <div class="final-reqs-grid">
+        <div class="req-group">
+          <div class="req-group-header">Clase Tarea</div>
+          <div class="req-group-body">
+            <ul class="check-list">
+              <li><code>id</code> auto-incremental (usa un contador estático)</li>
+              <li><code>titulo</code> y <code>descripcion</code> como strings</li>
+              <li><code>prioridad</code>: <code>'baja'</code> | <code>'media'</code> | <code>'alta'</code></li>
+              <li><code>completada</code> con default <code>false</code></li>
+              <li><code>etiquetas</code> como array (default <code>[]</code>)</li>
+              <li>El constructor recibe un objeto y usa destructuring</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="req-group">
+          <div class="req-group-header">Clase GestorTareas — propiedades</div>
+          <div class="req-group-body">
+            <ul class="check-list">
+              <li><code>#tareas = []</code> — private field</li>
+              <li><code>#completadas = new Set()</code> — IDs completados</li>
+              <li><code>#estadisticas = new Map()</code> — prioridad → count</li>
+              <li>El Map de estadísticas se actualiza al agregar tareas</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="req-group">
+          <div class="req-group-header">GestorTareas — métodos de escritura</div>
+          <div class="req-group-body">
+            <ul class="check-list">
+              <li><code>agregar({ titulo, descripcion, prioridad = 'media', etiquetas = [] })</code> — usa destructuring en el parámetro</li>
+              <li><code>completar(id)</code> — marca como completada y agrega al Set</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="req-group">
+          <div class="req-group-header">GestorTareas — métodos de consulta</div>
+          <div class="req-group-body">
+            <ul class="check-list">
+              <li><code>filtrarPor(prioridad)</code> — retorna array filtrado</li>
+              <li><code>buscar(termino)</code> — busca en titulo y descripcion</li>
+              <li><code>obtenerEtiquetas()</code> — retorna <code>Set</code> de etiquetas únicas</li>
+              <li><code>get resumen()</code> — getter que retorna objeto con stats del Map</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="req-group">
+          <div class="req-group-header">GestorTareas — async</div>
+          <div class="req-group-body">
+            <ul class="check-list">
+              <li><code>async exportar()</code> — simula guardado (setTimeout 500ms), retorna JSON string de las tareas</li>
+              <li><code>static async importar(json)</code> — parsea el JSON y retorna una nueva instancia con esas tareas</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="req-group">
+          <div class="req-group-header">Script de prueba</div>
+          <div class="req-group-body">
+            <ul class="check-list">
+              <li>Crea el gestor y agrega <strong>8 tareas</strong> con distintas prioridades y etiquetas</li>
+              <li>Completa <strong>3 tareas</strong> por ID</li>
+              <li>Filtra por prioridad <code>'alta'</code> y muestra el resultado</li>
+              <li>Busca un término que aparezca en al menos 2 tareas</li>
+              <li>Muestra las etiquetas únicas con <code>obtenerEtiquetas()</code></li>
+              <li>Exporta e importa las tareas, verifica que la nueva instancia funciona</li>
+              <li>Muestra el <code>resumen</code> con las estadísticas por prioridad</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <pre class="snippet">/* ── Estructura esperada — completa la implementación ── */
+
+class Tarea {
+  static #contador = 0;
+
+  constructor({ titulo, descripcion = '', prioridad = 'media', etiquetas = [] }) {
+    // ... tu implementación
+  }
+}
+
+class GestorTareas {
+  #tareas       = [];
+  #completadas  = new Set();
+  #estadisticas = new Map();
+
+  agregar({ titulo, descripcion, prioridad = 'media', etiquetas = [] }) {
+    // Crea la tarea, la agrega, actualiza el Map de estadísticas
+  }
+
+  completar(id) {
+    // Encuentra la tarea, la marca, agrega al Set
+  }
+
+  filtrarPor(prioridad) { /* ... */ }
+  buscar(termino)       { /* ... */ }
+  obtenerEtiquetas()    { /* retorna Set */ }
+
+  get resumen() {
+    // Construye objeto desde el Map de estadísticas
+  }
+
+  async exportar() {
+    // Simula guardado asíncrono
+    return new Promise(resolve => {
+      setTimeout(() => resolve(JSON.stringify(this.#tareas, null, 2)), 500);
+    });
+  }
+
+  static async importar(json) {
+    // Parsea y retorna nueva instancia
+  }
+}
+
+// ── Script de prueba ──
+const gestor = new GestorTareas();
+// ... tus 8 tareas, operaciones y verificaciones
+</pre>
+
+      <div class="hint-wrap">
+        <details>
+          <summary>Pista — private fields y Set/Map</summary>
+          <div class="hint-content">
+            <ul>
+              <li>Private fields (<code>#campo</code>) solo son accesibles dentro de la clase — intenta acceder desde afuera para ver el error.</li>
+              <li>Para actualizar el Map de estadísticas en <code>agregar</code>: <code>this.#estadisticas.set(prioridad, (this.#estadisticas.get(prioridad) || 0) + 1)</code></li>
+              <li>Para obtener etiquetas únicas: itera <code>this.#tareas</code> con <code>flatMap(t => t.etiquetas)</code> y pásalo a un <code>new Set()</code>.</li>
+              <li>El getter <code>resumen</code> puede usar <code>Object.fromEntries(this.#estadisticas)</code> para convertir el Map a objeto plano.</li>
+              <li>En <code>importar</code>, parsea el JSON y crea tareas con <code>new Tarea(...)</code> para respetar la clase. Cuidado con el contador de IDs.</li>
+            </ul>
+          </div>
+        </details>
+        <details style="margin-top: 8px;">
+          <summary>Pista — el método buscar</summary>
+          <div class="hint-content">
+            <ul>
+              <li>Usa <code>.filter()</code> sobre <code>#tareas</code> con una condición que cubra titulo y descripcion.</li>
+              <li><code>tarea.titulo.toLowerCase().includes(termino.toLowerCase())</code> — normaliza a minúsculas para una búsqueda case-insensitive.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ════════════════════════════ FOOTER ════════════════════════════ -->
+<footer>
+  <span>Talento Digital · Módulo 5 · Lección 2</span>
+  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px;">ES6+ Features · 2026</span>
+  <span>Frontend — 2° Semestre</span>
+</footer>
+
+</body>
+</html>
