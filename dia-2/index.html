@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actividad — MiniBlog · Integrador L1+L2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper:   #f5f0e8;
+      --paper2:  #ede8df;
+      --ink:     #0b0b09;
+      --ink2:    #2c2c28;
+      --dim:     #6b6860;
+      --gold:    #b5832a;
+      --rule:    #ccc5b5;
+      --hint-bg: #f0ece2;
+      --code-bg: #1e1e1e;
+      --code-fg: #d4d4d4;
+      --serif:   'Playfair Display', Georgia, serif;
+      --sans:    'DM Sans', system-ui, sans-serif;
+      --mono:    'IBM Plex Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── MASTHEAD ── */
+    .masthead {
+      border-top: 4px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+      padding: 28px 0 20px;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    .masthead .kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .masthead h1 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 900;
+      line-height: 1;
+      margin: 8px 0 6px;
+      color: var(--ink);
+    }
+
+    .masthead h1 em { font-style: italic; color: var(--gold); }
+
+    .masthead .subtitle {
+      font-size: 13px;
+      color: var(--dim);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ── META BAR ── */
+    .meta-bar {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 10px 0;
+      border-bottom: 3px double var(--rule);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+      letter-spacing: .04em;
+    }
+
+    .meta-bar span { display: flex; align-items: center; gap: 4px; }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── INTRO ── */
+    .intro-section {
+      padding: 32px 0;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .intro-section h2 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .intro-section p {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ink2);
+      margin-bottom: 10px;
+    }
+
+    .skill-matrix {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 18px 20px;
+      border-radius: 4px;
+    }
+
+    .skill-matrix h3 {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .skill-matrix ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .skill-matrix li {
+      font-size: 12px;
+      font-family: var(--mono);
+      display: flex;
+      gap: 8px;
+    }
+
+    .skill-matrix li::before { content: '◆'; color: var(--gold); font-size: 8px; margin-top: 3px; flex-shrink: 0; }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 28px 0 20px;
+    }
+
+    .section-divider .num {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--rule);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .section-divider .info { flex: 1; border-top: 2px solid var(--ink); padding-top: 8px; }
+
+    .section-divider .info h2 {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .section-divider .info .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .04em;
+      padding: 2px 7px;
+      border: 1px solid var(--rule);
+      color: var(--dim);
+      background: var(--paper2);
+    }
+
+    .badge.l1 { color: #6b4fa0; border-color: #c4b2e0; background: #f5f0ff; }
+    .badge.l2 { color: #8a6200; border-color: #e0c88a; background: #fff8e6; }
+
+    .time-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      border: 1px solid var(--rule);
+      padding: 1px 7px;
+      background: var(--paper2);
+    }
+
+    /* ── EXERCISE CARD ── */
+    .exercise-card {
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--ink);
+      background: #fff;
+      margin-bottom: 28px;
+      padding: 22px 26px;
+    }
+
+    .exercise-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .exercise-card h3 {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .exercise-card .context {
+      font-size: 13px;
+      color: var(--dim);
+      margin-bottom: 14px;
+      line-height: 1.7;
+      border-left: 3px solid var(--gold);
+      padding-left: 12px;
+      background: var(--hint-bg);
+      padding: 10px 14px;
+    }
+
+    /* ── REQUIREMENTS LIST ── */
+    .req-section { margin-bottom: 18px; }
+
+    .req-section h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--dim);
+      margin-bottom: 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .req-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .req-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .req-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      top: 3px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .req-list li .detail {
+      display: block;
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 3px;
+      font-style: italic;
+    }
+
+    .req-list li code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--hint-bg);
+      border: 1px solid var(--rule);
+      padding: 0 4px;
+      color: var(--ink2);
+    }
+
+    .req-list strong { font-weight: 600; }
+
+    /* ── STARTER CODE ── */
+    .starter { margin-top: 16px; }
+
+    .starter h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      padding: 16px 20px;
+      overflow-x: auto;
+      border-radius: 3px;
+    }
+
+    .cm  { color: #6a9955; font-style: italic; }
+    .kw  { color: #569cd6; }
+    .kw2 { color: #9cdcfe; }
+    .cl  { color: #4ec9b0; }
+    .fn  { color: #dcdcaa; }
+    .st  { color: #ce9178; }
+    .nm  { color: #b5cea8; }
+    .ph  { color: #808080; font-style: italic; }  /* placeholder */
+
+    /* ── HINT ── */
+    .hint-block {
+      margin-top: 16px;
+      border: 1px solid var(--rule);
+    }
+
+    .hint-toggle {
+      width: 100%;
+      background: var(--hint-bg);
+      border: none;
+      padding: 9px 14px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .04em;
+      color: var(--dim);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hint-toggle:hover { background: var(--paper2); }
+    .hint-toggle .arrow { transition: transform .2s; }
+    .hint-toggle.open .arrow { transform: rotate(180deg); }
+
+    .hint-body {
+      display: none;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--ink2);
+      line-height: 1.75;
+      border-top: 1px solid var(--rule);
+    }
+
+    .hint-body.visible { display: block; }
+
+    .hint-body code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--code-bg);
+      color: #9cdcfe;
+      padding: 1px 5px;
+      border-radius: 2px;
+    }
+
+    .hint-body ul { margin: 8px 0 0 16px; display: flex; flex-direction: column; gap: 5px; }
+
+    .hint-body pre {
+      font-size: 11.5px;
+      padding: 12px 16px;
+      margin-top: 8px;
+    }
+
+    /* ── FINAL PROJECT ── */
+    .final-project {
+      border: 3px solid var(--ink);
+      margin-bottom: 48px;
+      background: #fff;
+    }
+
+    .final-project .fp-header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 18px 26px;
+    }
+
+    .final-project .fp-header .label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .final-project .fp-header h2 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .final-project .fp-header p {
+      font-size: 13px;
+      color: #b0aa9e;
+      margin-top: 6px;
+    }
+
+    .final-project .fp-body { padding: 26px; }
+
+    .final-project .fp-body h3 {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      margin-top: 20px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .final-project .fp-body h3:first-child { margin-top: 0; }
+
+    .entrega {
+      margin-top: 24px;
+      background: var(--hint-bg);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--gold);
+      padding: 16px 18px;
+    }
+
+    .entrega h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .entrega ol {
+      margin-left: 18px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--ink2);
+    }
+
+    /* ── MÓDULOS ── */
+    .module-section {
+      border: 2px solid var(--ink);
+      margin: 32px 0 8px;
+      background: #fff;
+    }
+
+    .module-section .mod-header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-section .mod-header .label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+    }
+
+    .module-section .mod-header h3 {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .module-section .mod-body {
+      padding: 20px 24px;
+    }
+
+    .module-section .mod-body p {
+      font-size: 13.5px;
+      color: var(--ink2);
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .module-section .mod-body p:last-child { margin-bottom: 0; }
+
+    .module-section .mod-body strong { color: var(--ink); font-weight: 600; }
+
+    .module-section .mod-body code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--hint-bg);
+      border: 1px solid var(--rule);
+      padding: 1px 5px;
+      color: var(--ink2);
+    }
+
+    .file-tree {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--code-bg);
+      color: #d4d4d4;
+      padding: 16px 20px;
+      border-radius: 3px;
+      margin: 12px 0;
+      line-height: 1.8;
+    }
+
+    .file-tree .dir  { color: #dcdcaa; }
+    .file-tree .file { color: #9cdcfe; }
+    .file-tree .note { color: #6a9955; font-style: italic; }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .mod-grid .col-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+
+    .alert-tip {
+      display: flex;
+      gap: 10px;
+      background: rgba(181,131,42,.08);
+      border: 1px solid rgba(181,131,42,.25);
+      border-left: 4px solid var(--gold);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--ink2);
+      line-height: 1.7;
+      margin-top: 14px;
+    }
+
+    .alert-tip .icon { flex-shrink: 0; margin-top: 1px; }
+
+    @media (max-width: 560px) {
+      .mod-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 3px double var(--rule);
+      padding: 20px 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: .04em;
+    }
+
+    @media (max-width: 640px) {
+      .intro-section { grid-template-columns: 1fr; }
+      .skill-matrix { display: none; }
+      .container { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════ MASTHEAD ══════════════════════════ -->
+<div class="masthead">
+  <div class="container">
+    <div class="kicker">Actividad Integradora · L1 + L2 · </div>
+    <h1>📰 <em>MiniBlog</em></h1>
+    <p class="subtitle">Construye una red social minimalista aplicando POO, ES6+, colecciones y Promises</p>
+  </div>
+</div>
+
+<div class="meta-bar">
+  <span>⏱ Tiempo estimado: 2 horas</span>
+  <span>·</span>
+  <span>⚙️ 5 ejercicios + proyecto final</span>
+  <span>·</span>
+</div>
+
+<!-- ══════════════════════════ CONTAINER ══════════════════════════ -->
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro-section">
+    <div>
+      <h2>¿Qué vamos a construir?</h2>
+      <p>Un sistema básico de red social / blog donde los usuarios publican posts, usan hashtags, se siguen entre sí y el contenido se publica de forma asíncrona con Promises.</p>
+      <p>Cada ejercicio construye una pieza del sistema. El proyecto final las une todas. Tienes <strong>código de inicio</strong> en cada ejercicio — tu trabajo es completar las partes marcadas con <code>// TODO</code>.</p>
+      <p><strong>Regla de oro:</strong>  usa <code>new Promise()</code>, <code>.then()</code> y <code>.catch()</code>.</p>
+    </div>
+    <div class="skill-matrix">
+      <h3>Skills que se ejercitan</h3>
+      <ul>
+        <li>class · #private · static</li>
+        <li>getters · encapsulación</li>
+        <li>extends · super · polimorfismo</li>
+        <li>destructuring en constructor</li>
+        <li>spread / rest params</li>
+        <li>template literals</li>
+        <li>arrow functions</li>
+        <li>Map como índice</li>
+        <li>Set para unicidad</li>
+        <li>reduce / filter / sort</li>
+        <li>new Promise + .then/.catch</li>
+        <li>try / catch / throw</li>
+        <li>export / import (módulos)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════ MÓDULOS ES6 ══════════════ -->
+  <div class="module-section">
+    <div class="mod-header">
+      <div>
+        <div class="label">Bonus · Organización profesional</div>
+        <h3>Usa módulos ES6 para separar los archivos</h3>
+      </div>
+    </div>
+    <div class="mod-body">
+      <p>
+        En vez de escribir todo en un solo archivo <code>.js</code>, puedes separar cada clase en su propio archivo usando <strong>módulos ES6</strong>: <code>export</code> para exponer lo que necesitas e <code>import</code> para usarlo en otro archivo. Así el proyecto queda limpio y organizado como el código real.
+      </p>
+
+      <p><strong>Estructura de carpetas sugerida para MiniBlog:</strong></p>
+
+      <div class="file-tree">
+        <span class="dir">miniblog/</span><br>
+        &nbsp; ├── <span class="dir">models/</span><br>
+        &nbsp; │&nbsp;&nbsp; ├── <span class="file">Publicacion.js</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// class Publicacion + export</span><br>
+        &nbsp; │&nbsp;&nbsp; └── <span class="file">Usuario.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// class Usuario + export</span><br>
+        &nbsp; ├── <span class="dir">services/</span><br>
+        &nbsp; │&nbsp;&nbsp; ├── <span class="file">Feed.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// class Feed + export</span><br>
+        &nbsp; │&nbsp;&nbsp; └── <span class="file">pipeline.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// validar, moderar, guardar</span><br>
+        &nbsp; ├── <span class="file">MiniBlog.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// clase principal</span><br>
+        &nbsp; ├── <span class="file">main.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// punto de entrada: importa todo y ejecuta</span><br>
+        &nbsp; └── <span class="file">index.html</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">// &lt;script type="module" src="main.js"&gt;</span>
+      </div>
+
+      <p><strong>Cómo exportar una clase:</strong></p>
+
+      <div class="mod-grid">
+        <div>
+          <div class="col-label">models/Publicacion.js</div>
+<pre><code><span class="cm">// Opción A: export al declarar</span>
+<span class="kw">export</span> <span class="kw">class</span> <span class="cl">Publicacion</span> {
+  <span class="cm">// ... tu código aquí</span>
+}
+
+<span class="cm">// Opción B: export al final</span>
+<span class="kw">class</span> <span class="cl">Publicacion</span> {
+  <span class="cm">// ... tu código aquí</span>
+}
+<span class="kw">export</span> { <span class="cl">Publicacion</span> };</code></pre>
+        </div>
+        <div>
+          <div class="col-label">MiniBlog.js — importando</div>
+<pre><code><span class="kw">import</span> { <span class="cl">Publicacion</span> } <span class="kw">from</span> <span class="st">'./models/Publicacion.js'</span>;
+<span class="kw">import</span> { <span class="cl">Usuario</span> }     <span class="kw">from</span> <span class="st">'./models/Usuario.js'</span>;
+<span class="kw">import</span> { <span class="cl">Feed</span> }        <span class="kw">from</span> <span class="st">'./services/Feed.js'</span>;
+
+<span class="kw">export</span> <span class="kw">class</span> <span class="cl">MiniBlog</span> {
+  <span class="cm">// ahora puede usar Publicacion, Usuario y Feed</span>
+}</code></pre>
+        </div>
+      </div>
+
+      <p><strong>El HTML de entrada:</strong></p>
+
+<pre><code><span class="cm">&lt;!-- index.html — un solo script con type="module" --&gt;</span>
+&lt;<span class="kw">script</span> type=<span class="st">"module"</span> src=<span class="st">"main.js"</span>&gt;&lt;/<span class="kw">script</span>&gt;</code></pre>
+
+      <p>Y en <code>main.js</code> importas <code>MiniBlog</code> y ejecutas la demo:</p>
+
+<pre><code><span class="kw">import</span> { <span class="cl">MiniBlog</span> } <span class="kw">from</span> <span class="st">'./MiniBlog.js'</span>;
+
+<span class="kw">const</span> blog = <span class="kw">new</span> <span class="cl">MiniBlog</span>();
+<span class="cm">// ... tu demo aquí</span></code></pre>
+
+      <div class="alert-tip">
+        <span class="icon">⚠️</span>
+        <div>
+          <strong>Los módulos requieren un servidor HTTP</strong> — no funcionan abriendo el archivo directamente en el navegador (<code>file://</code>). Usa la extensión <strong>Live Server</strong> de VS Code (clic derecho en <code>index.html</code> → "Open with Live Server") o ejecuta <code>npx serve .</code> en la terminal. La consola del navegador mostrará un error <code>CORS</code> si lo abres directo.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ EJERCICIO 1 ══════════════ -->
+  <div class="section-divider">
+    <div class="num">01</div>
+    <div class="info">
+      <h2>Clase Publicacion — el modelo base</h2>
+      <div class="badges">
+        <span class="badge l1">class</span>
+        <span class="badge l1">#private</span>
+        <span class="badge l1">static</span>
+        <span class="badge l1">getter</span>
+        <span class="badge l2">destructuring</span>
+        <span class="badge l2">template literals</span>
+        <span class="time-badge">~25 min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <div class="card-header">
+      <h3>Clase <code>Publicacion</code> con encapsulación completa</h3>
+      <span class="time-badge">ejercicio 1 / 5</span>
+    </div>
+
+    <div class="context">
+      Cada publicación del blog tiene un ID único auto-incremental (como en una base de datos real), un contador de likes que solo puede subir desde adentro de la clase, y un extracto de texto para previsualizaciones. El constructor recibe un <strong>objeto con destructuring</strong>, no una lista de parámetros.
+    </div>
+
+    <div class="req-section">
+      <h4>Requisitos</h4>
+      <ul class="req-list">
+        <li>
+          <strong>Private field <code>#id</code></strong> que se asigna desde un contador estático <code>Publicacion.#nextId</code>
+          <span class="detail">Cada <code>new Publicacion()</code> obtiene un ID distinto: 1, 2, 3…</span>
+        </li>
+        <li>
+          <strong>Private field <code>#likes</code></strong> inicializado en <code>0</code>, que solo puede cambiar a través de un método
+          <span class="detail">Nadie puede hacer <code>pub.#likes = 100</code> desde afuera</span>
+        </li>
+        <li>
+          Constructor recibe <code>{ autor, contenido, hashtags = [] }</code> con <strong>destructuring directo en los parámetros</strong>
+        </li>
+        <li>
+          <strong>Getters</strong>: <code>id</code>, <code>likes</code>, y <code>extracto</code> (primeros 60 caracteres del contenido + "…" si es más largo)
+        </li>
+        <li>
+          Método <strong><code>darLike()</code></strong> que incrementa <code>#likes</code> y retorna <code>this</code> para encadenar
+          <span class="detail"><code>pub.darLike().darLike().darLike()</code> debe funcionar</span>
+        </li>
+        <li>
+          Método <strong><code>toString()</code></strong> con template literal: <code>[@autor] "extracto…" | N likes</code>
+        </li>
+        <li>
+          Método <strong><code>toJSON()</code></strong> que retorna un objeto plano con todos los campos (usa getter <code>id</code> no el campo privado)
+        </li>
+      </ul>
+    </div>
+
+    <div class="starter">
+      <h4>Código de inicio — completa los TODO</h4>
+<pre><code><span class="kw">class</span> <span class="cl">Publicacion</span> {
+  <span class="cm">// TODO: agregar static #nextId = 1</span>
+  <span class="cm">// TODO: declarar #id y #likes como private fields</span>
+
+  <span class="fn">constructor</span>(<span class="ph">/* TODO: destructuring aquí */</span>) {
+    <span class="cm">// TODO: asignar #id desde el contador estático (y aumentarlo)</span>
+    <span class="cm">// TODO: inicializar #likes en 0</span>
+    <span class="cm">// TODO: asignar autor, contenido, hashtags</span>
+  }
+
+  <span class="cm">// TODO: getter id</span>
+  <span class="cm">// TODO: getter likes</span>
+  <span class="cm">// TODO: getter extracto (60 chars + "…")</span>
+
+  <span class="fn">darLike</span>() {
+    <span class="cm">// TODO</span>
+  }
+
+  <span class="fn">toString</span>() {
+    <span class="cm">// TODO: [@autor] "extracto" | N likes</span>
+  }
+
+  <span class="fn">toJSON</span>() {
+    <span class="cm">// TODO: retornar objeto plano con: id, autor, contenido, hashtags, likes</span>
+  }
+}
+
+<span class="cm">// Prueba</span>
+<span class="kw">const</span> p1 = <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'juanpa'</span>, contenido: <span class="st">'JavaScript es increíble, cada día aprendo algo nuevo y me sorprende lo poderoso que es'</span>, hashtags: [<span class="st">'js'</span>, <span class="st">'dev'</span>] });
+<span class="kw">const</span> p2 = <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'maria'</span>,  contenido: <span class="st">'Hoy terminé mi primer proyecto con POO'</span>, hashtags: [<span class="st">'poo'</span>, <span class="st">'logro'</span>] });
+
+console.log(p1.toString());
+console.log(p2.toString());
+console.log(<span class="st">'IDs:'</span>, p1.id, p2.id);           <span class="cm">// esperado: 1 2</span>
+p1.darLike().darLike().darLike();
+console.log(<span class="st">'Likes p1:'</span>, p1.likes);         <span class="cm">// esperado: 3</span>
+console.log(JSON.stringify(p1.toJSON()));
+</code></pre>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        💡 Ver pista — getter extracto
+        <span class="arrow">▾</span>
+      </button>
+      <div class="hint-body">
+        <p>El getter <code>extracto</code> usa el operador ternario para decidir si cortar o no:</p>
+        <pre><code><span class="kw">get</span> <span class="fn">extracto</span>() {
+  <span class="kw">return</span> <span class="kw2">this</span>.contenido.length > <span class="nm">60</span>
+    ? <span class="kw2">this</span>.contenido.slice(<span class="nm">0</span>, <span class="nm">60</span>) + <span class="st">'…'</span>
+    : <span class="kw2">this</span>.contenido;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ EJERCICIO 2 ══════════════ -->
+  <div class="section-divider">
+    <div class="num">02</div>
+    <div class="info">
+      <h2>Herencia — PublicacionDestacada</h2>
+      <div class="badges">
+        <span class="badge l1">extends</span>
+        <span class="badge l1">super</span>
+        <span class="badge l1">polimorfismo</span>
+        <span class="badge l2">rest params</span>
+        <span class="badge l2">default params</span>
+        <span class="time-badge">~20 min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <div class="card-header">
+      <h3>Clase <code>PublicacionDestacada</code> — contenido patrocinado o editorial</h3>
+      <span class="time-badge">ejercicio 2 / 5</span>
+    </div>
+
+    <div class="context">
+      En los blogs reales hay publicaciones "destacadas" que aparecen primero: tienen un <strong>patrocinador</strong>, una <strong>categoría editorial</strong> y un método que verifica si están vigentes. Hereda todo de <code>Publicacion</code> y agrega solo lo nuevo.
+    </div>
+
+    <div class="req-section">
+      <h4>Requisitos</h4>
+      <ul class="req-list">
+        <li>
+          <strong><code>PublicacionDestacada extends Publicacion</code></strong>
+          <span class="detail">Usa <strong>rest params en el constructor</strong> para separar los campos propios del padre: <code>{ patrocinador, categoria, vigente = true, ...resto }</code></span>
+        </li>
+        <li>
+          Llama a <strong><code>super(resto)</code></strong> para que el padre inicialice sus campos
+        </li>
+        <li>
+          Nueva propiedad <code>patrocinador</code>, <code>categoria</code>, <code>vigente</code> (booleano, default <code>true</code>)
+        </li>
+        <li>
+          Método <strong><code>desactivar()</code></strong> que cambia <code>vigente</code> a <code>false</code> y retorna <code>this</code>
+        </li>
+        <li>
+          <strong>Override de <code>toString()</code></strong> usando <code>super.toString()</code> y agregando el patrocinador y categoría
+          <span class="detail">Ejemplo: <code>⭐ [TECH] (@patrocinador) "@juanpa" "extracto…" | 3 likes</code></span>
+        </li>
+        <li>
+          Prueba que <code>instanceof Publicacion</code> sea <code>true</code> — herencia correcta
+        </li>
+      </ul>
+    </div>
+
+    <div class="starter">
+      <h4>Código de inicio</h4>
+<pre><code><span class="cm">// (asume que Publicacion ya está definida arriba)</span>
+
+<span class="kw">class</span> <span class="cl">PublicacionDestacada</span> <span class="kw">extends</span> <span class="cl">Publicacion</span> {
+  <span class="fn">constructor</span>(<span class="ph">/* TODO: destructuring con rest */</span>) {
+    <span class="cm">// TODO: llamar super() con el resto</span>
+    <span class="cm">// TODO: asignar patrocinador, categoria, vigente</span>
+  }
+
+  <span class="fn">desactivar</span>() {
+    <span class="cm">// TODO</span>
+  }
+
+  <span class="fn">toString</span>() {
+    <span class="cm">// TODO: usa super.toString() y agrega el prefijo con emoji, categoria y patrocinador</span>
+  }
+}
+
+<span class="cm">// Prueba</span>
+<span class="kw">const</span> dest = <span class="kw">new</span> <span class="cl">PublicacionDestacada</span>({
+  autor: <span class="st">'redaccion'</span>,
+  contenido: <span class="st">'5 razones para aprender JavaScript en 2026'</span>,
+  hashtags: [<span class="st">'js'</span>, <span class="st">'tips'</span>],
+  patrocinador: <span class="st">'TalentoDigital'</span>,
+  categoria: <span class="st">'TECH'</span>
+});
+
+console.log(dest.toString());
+dest.darLike().darLike();
+console.log(<span class="st">'Likes:'</span>, dest.likes);
+console.log(<span class="st">'¿Es Publicacion?'</span>, dest <span class="kw">instanceof</span> <span class="cl">Publicacion</span>);  <span class="cm">// true</span>
+dest.desactivar();
+console.log(<span class="st">'Vigente:'</span>, dest.vigente);  <span class="cm">// false</span>
+</code></pre>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        💡 Ver pista — rest params en constructor
+        <span class="arrow">▾</span>
+      </button>
+      <div class="hint-body">
+        <p>El patrón para separar los campos propios y pasar el resto al padre:</p>
+        <pre><code><span class="fn">constructor</span>({ patrocinador, categoria, vigente = <span class="kw">true</span>, ...resto }) {
+  <span class="kw">super</span>(resto);   <span class="cm">// resto tiene: autor, contenido, hashtags</span>
+  <span class="kw2">this</span>.patrocinador = patrocinador;
+  <span class="kw2">this</span>.categoria    = categoria;
+  <span class="kw2">this</span>.vigente      = vigente;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ EJERCICIO 3 ══════════════ -->
+  <div class="section-divider">
+    <div class="num">03</div>
+    <div class="info">
+      <h2>Feed — Map de publicaciones + Set de hashtags</h2>
+      <div class="badges">
+        <span class="badge l2">Map</span>
+        <span class="badge l2">Set</span>
+        <span class="badge l2">filter</span>
+        <span class="badge l2">sort</span>
+        <span class="badge l2">reduce</span>
+        <span class="badge l1">getter</span>
+        <span class="time-badge">~25 min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <div class="card-header">
+      <h3>Clase <code>Feed</code> — el muro de publicaciones</h3>
+      <span class="time-badge">ejercicio 3 / 5</span>
+    </div>
+
+    <div class="context">
+      El feed guarda las publicaciones en un <strong>Map</strong> indexado por ID para acceso rápido, y en un <strong>Set</strong> todos los hashtags únicos que aparecen. El método <code>trending()</code> devuelve los hashtags más usados usando un <strong>Map como frequency counter</strong>.
+    </div>
+
+    <div class="req-section">
+      <h4>Requisitos</h4>
+      <ul class="req-list">
+        <li>
+          <strong>Private <code>#publicaciones</code></strong> como <code>new Map()</code> — indexado por <code>publicacion.id</code>
+        </li>
+        <li>
+          <strong>Private <code>#hashtags</code></strong> como <code>new Set()</code> — todos los hashtags únicos del feed
+        </li>
+        <li>
+          Método <strong><code>publicar(publicacion)</code></strong>: agrega al Map, agrega cada hashtag al Set (con <code>forEach</code> o spread), retorna <code>this</code>
+        </li>
+        <li>
+          Método <strong><code>buscarPorId(id)</code></strong>: retorna la publicación o <code>null</code>
+        </li>
+        <li>
+          Método <strong><code>porHashtag(tag)</code></strong>: retorna array de publicaciones que incluyan ese hashtag
+          <span class="detail"><code>[...map.values()].filter(...)</code></span>
+        </li>
+        <li>
+          Getter <strong><code>totalLikes</code></strong>: suma de todos los likes con <code>reduce</code>
+        </li>
+        <li>
+          Getter <strong><code>masPopulares</code></strong>: array de publicaciones ordenadas por likes descendente
+        </li>
+        <li>
+          Método <strong><code>trending(n = 5)</code></strong>: usa un <strong>Map como frequency counter</strong> para contar cuántas veces aparece cada hashtag, retorna los <code>n</code> más frecuentes
+          <span class="detail">Itera las publicaciones → cuenta hashtags → ordena el Map por valor → slice(0, n)</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="starter">
+      <h4>Código de inicio</h4>
+<pre><code><span class="kw">class</span> <span class="cl">Feed</span> {
+  <span class="cm">// TODO: declarar #publicaciones y #hashtags</span>
+
+  <span class="fn">publicar</span>(publicacion) {
+    <span class="cm">// TODO: agregar al Map y al Set</span>
+    <span class="kw">return</span> <span class="kw2">this</span>;
+  }
+
+  <span class="fn">buscarPorId</span>(id) {
+    <span class="cm">// TODO</span>
+  }
+
+  <span class="fn">porHashtag</span>(tag) {
+    <span class="cm">// TODO: filter sobre [...this.#publicaciones.values()]</span>
+  }
+
+  <span class="kw">get</span> <span class="fn">totalLikes</span>() {
+    <span class="cm">// TODO: reduce</span>
+  }
+
+  <span class="kw">get</span> <span class="fn">masPopulares</span>() {
+    <span class="cm">// TODO: sort por likes descendente</span>
+  }
+
+  <span class="fn">trending</span>(n = <span class="nm">5</span>) {
+    <span class="kw">const</span> counter = <span class="kw">new</span> <span class="cl">Map</span>();
+    <span class="cm">// TODO: iterar publicaciones → iterar hashtags → contar en counter</span>
+    <span class="cm">// TODO: ordenar counter por valor → slice(0, n) → retornar array de [tag, count]</span>
+  }
+
+  <span class="kw">get</span> <span class="fn">hashtags</span>() { <span class="kw">return</span> [...<span class="kw2">this</span>.#hashtags]; }
+  <span class="kw">get</span> <span class="fn">total</span>()    { <span class="kw">return</span> <span class="kw2">this</span>.#publicaciones.size; }
+}
+
+<span class="cm">// Prueba (asume que Publicacion ya está definida)</span>
+<span class="kw">const</span> feed = <span class="kw">new</span> <span class="cl">Feed</span>();
+<span class="kw">const</span> posts = [
+  <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'juanpa'</span>, contenido: <span class="st">'Aprendí Set y Map hoy'</span>, hashtags: [<span class="st">'js'</span>, <span class="st">'es6'</span>] }),
+  <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'maria'</span>,  contenido: <span class="st">'Primer proyecto con clases'</span>,  hashtags: [<span class="st">'poo'</span>, <span class="st">'js'</span>] }),
+  <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'carlos'</span>, contenido: <span class="st">'Las Promises me cambiaron la vida'</span>, hashtags: [<span class="st">'js'</span>, <span class="st">'async'</span>] }),
+  <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'ana'</span>,    contenido: <span class="st">'ES6 es una maravilla total'</span>,  hashtags: [<span class="st">'es6'</span>, <span class="st">'tips'</span>] }),
+];
+
+posts[<span class="nm">0</span>].darLike().darLike().darLike();
+posts[<span class="nm">2</span>].darLike().darLike();
+posts.forEach(p =&gt; feed.publicar(p));
+
+console.log(<span class="st">'Total posts:'</span>,   feed.total);
+console.log(<span class="st">'Hashtags únicos:'</span>, feed.hashtags);
+console.log(<span class="st">'Total likes:'</span>,    feed.totalLikes);    <span class="cm">// 5</span>
+console.log(<span class="st">'Más popular:'</span>,    feed.masPopulares[<span class="nm">0</span>].toString());
+console.log(<span class="st">'Por #js:'</span>,        feed.porHashtag(<span class="st">'js'</span>).map(p =&gt; p.autor));
+console.log(<span class="st">'Trending:'</span>,       feed.trending(<span class="nm">3</span>));  <span class="cm">// [['js',3],['es6',2],['poo',1]]</span>
+</code></pre>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        💡 Ver pista — Map frequency counter
+        <span class="arrow">▾</span>
+      </button>
+      <div class="hint-body">
+        <p>El patrón para contar frecuencias con un Map:</p>
+        <pre><code><span class="kw">const</span> counter = <span class="kw">new</span> <span class="cl">Map</span>();
+
+[...<span class="kw2">this</span>.#publicaciones.values()].forEach(pub =&gt; {
+  pub.hashtags.forEach(tag =&gt;
+    counter.set(tag, (counter.get(tag) || <span class="nm">0</span>) + <span class="nm">1</span>)
+  );
+});
+
+<span class="kw">return</span> [...counter.entries()]
+  .sort(([, a], [, b]) =&gt; b - a)
+  .slice(<span class="nm">0</span>, n);</code></pre>
+        <p>El destructuring <code>([, a], [, b])</code> en el sort ignora la primera posición (el tag) y compara solo los valores.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ EJERCICIO 4 ══════════════ -->
+  <div class="section-divider">
+    <div class="num">04</div>
+    <div class="info">
+      <h2>Usuario — Set de seguidores y mutualidades</h2>
+      <div class="badges">
+        <span class="badge l1">class</span>
+        <span class="badge l1">#private</span>
+        <span class="badge l2">Set</span>
+        <span class="badge l2">spread</span>
+        <span class="badge l2">filter en Set</span>
+        <span class="time-badge">~20 min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <div class="card-header">
+      <h3>Clase <code>Usuario</code> — perfil con seguimiento</h3>
+      <span class="time-badge">ejercicio 4 / 5</span>
+    </div>
+
+    <div class="context">
+      En una red social, los seguidores son únicos — no puedes seguir a alguien dos veces. <strong>Set</strong> es la estructura ideal para esto. Las <strong>mutualidades</strong> (personas que ambos siguen) son la intersección de dos Sets — patrón clásico de operaciones con Sets.
+    </div>
+
+    <div class="req-section">
+      <h4>Requisitos</h4>
+      <ul class="req-list">
+        <li>
+          Constructor recibe <code>{ nombre, username, bio = '' }</code> con destructuring
+        </li>
+        <li>
+          <strong>Private <code>#seguidores</code></strong> como <code>new Set()</code> de usernames
+          <span class="detail">No almacenes el objeto Usuario, solo el string del username</span>
+        </li>
+        <li>
+          <strong>Private <code>#siguiendo</code></strong> como <code>new Set()</code> de usernames que este usuario sigue
+        </li>
+        <li>
+          Método <strong><code>seguir(otroUsuario)</code></strong>: agrega el username del otro a <code>#siguiendo</code>, y agrega este username a los <code>#seguidores</code> del otro
+          <span class="detail">Debe lanzar <code>throw new Error(...)</code> si intentas seguirte a ti mismo</span>
+        </li>
+        <li>
+          Método <strong><code>dejarDeSeguir(otroUsuario)</code></strong>: hace lo inverso
+        </li>
+        <li>
+          Getter <strong><code>mutualidades(otroUsuario)</code></strong>: retorna array de usernames que ambos siguen
+          <span class="detail">Intersección: <code>[...this.#siguiendo].filter(u => otroUsuario.#siguiendo.has(u))</code></span>
+        </li>
+        <li>
+          Getters: <code>seguidores</code> (count), <code>siguiendo</code> (count), <code>esInfluencer</code> (boolean: más de 2 seguidores)
+        </li>
+      </ul>
+    </div>
+
+    <div class="starter">
+      <h4>Código de inicio</h4>
+<pre><code><span class="kw">class</span> <span class="cl">Usuario</span> {
+  <span class="cm">// TODO: declarar #seguidores y #siguiendo como Sets</span>
+
+  <span class="fn">constructor</span>(<span class="ph">/* TODO */</span>) {
+    <span class="cm">// TODO</span>
+  }
+
+  <span class="fn">seguir</span>(otroUsuario) {
+    <span class="kw">if</span> (otroUsuario.username === <span class="kw2">this</span>.username)
+      <span class="kw">throw</span> <span class="kw">new</span> <span class="cl">Error</span>(<span class="st">'No puedes seguirte a ti mismo'</span>);
+    <span class="cm">// TODO: agregar a #siguiendo y al otro a sus #seguidores</span>
+    <span class="kw">return</span> <span class="kw2">this</span>;
+  }
+
+  <span class="fn">dejarDeSeguir</span>(otroUsuario) {
+    <span class="cm">// TODO</span>
+    <span class="kw">return</span> <span class="kw2">this</span>;
+  }
+
+  <span class="fn">mutualidades</span>(otroUsuario) {
+    <span class="cm">// TODO: intersección de this.#siguiendo y otroUsuario.#siguiendo</span>
+  }
+
+  <span class="kw">get</span> <span class="fn">seguidores</span>()   { <span class="cm">/* TODO: count */</span> }
+  <span class="kw">get</span> <span class="fn">siguiendo</span>()    { <span class="cm">/* TODO: count */</span> }
+  <span class="kw">get</span> <span class="fn">esInfluencer</span>() { <span class="cm">/* TODO: más de 2 seguidores */</span> }
+
+  <span class="fn">toString</span>() {
+    <span class="kw">return</span> <span class="st">`@<span class="kw2">${this.username}</span> | <span class="kw2">${this.seguidores}</span> seguidores · <span class="kw2">${this.siguiendo}</span> siguiendo`</span>;
+  }
+}
+
+<span class="cm">// Prueba</span>
+<span class="kw">const</span> [juanpa, maria, carlos, ana] = [
+  <span class="kw">new</span> <span class="cl">Usuario</span>({ nombre: <span class="st">'Juan Pablo'</span>, username: <span class="st">'juanpa'</span> }),
+  <span class="kw">new</span> <span class="cl">Usuario</span>({ nombre: <span class="st">'María'</span>,      username: <span class="st">'maria'</span>  }),
+  <span class="kw">new</span> <span class="cl">Usuario</span>({ nombre: <span class="st">'Carlos'</span>,     username: <span class="st">'carlos'</span> }),
+  <span class="kw">new</span> <span class="cl">Usuario</span>({ nombre: <span class="st">'Ana'</span>,        username: <span class="st">'ana'</span>    }),
+];
+
+juanpa.seguir(maria).seguir(carlos).seguir(ana);
+maria.seguir(juanpa).seguir(carlos);
+carlos.seguir(ana);
+
+console.log(juanpa.toString());
+console.log(maria.toString());
+console.log(<span class="st">'Mutualidades juanpa-maria:'</span>, juanpa.mutualidades(maria));  <span class="cm">// ['carlos']</span>
+console.log(<span class="st">'¿juanpa es influencer?'</span>, juanpa.esInfluencer);             <span class="cm">// false (0 seguidores)</span>
+console.log(<span class="st">'¿maria es influencer?'</span>,  maria.esInfluencer);              <span class="cm">// false</span>
+
+<span class="kw">try</span> {
+  juanpa.seguir(juanpa);  <span class="cm">// debe lanzar Error</span>
+} <span class="kw">catch</span>(e) {
+  console.log(<span class="st">'✅ Error esperado:'</span>, e.message);
+}
+</code></pre>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        💡 Ver pista — acceder al Set privado del otro usuario
+        <span class="arrow">▾</span>
+      </button>
+      <div class="hint-body">
+        <p>Los campos privados solo son accesibles dentro de la misma clase, pero <code>otroUsuario</code> también es instancia de <code>Usuario</code>, así que <strong>desde dentro de la clase puedes acceder a los private fields de cualquier instancia de esa misma clase</strong>:</p>
+        <pre><code><span class="fn">seguir</span>(otroUsuario) {
+  <span class="kw2">this</span>.#siguiendo.add(otroUsuario.username);
+  otroUsuario.#seguidores.add(<span class="kw2">this</span>.username);  <span class="cm">// ✅ válido</span>
+  <span class="kw">return</span> <span class="kw2">this</span>;
+}</code></pre>
+        <p>Esto se llama <em>acceso de clase</em> — es intencional en JavaScript.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ EJERCICIO 5 ══════════════ -->
+  <div class="section-divider">
+    <div class="num">05</div>
+    <div class="info">
+      <h2>Publicar con Promises — pipeline asíncrono</h2>
+      <div class="badges">
+        <span class="badge l2">Promise</span>
+        <span class="badge l2">then chain</span>
+        <span class="badge l2">catch</span>
+        <span class="badge l2">throw en Promise</span>
+        <span class="time-badge">~20 min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <div class="card-header">
+      <h3>Pipeline de publicación con 3 Promises encadenadas</h3>
+      <span class="time-badge">ejercicio 5 / 5</span>
+    </div>
+
+    <div class="context">
+      Cuando alguien publica en una red social, el contenido pasa por varios pasos asíncronos: <strong>validar</strong> que no esté vacío, <strong>moderar</strong> (filtrar palabras prohibidas), y <strong>guardar en el feed</strong>. Si cualquier paso falla, el <code>.catch()</code> lo maneja.
+    </div>
+
+    <div class="req-section">
+      <h4>Requisitos</h4>
+      <ul class="req-list">
+        <li>
+          Función <strong><code>validarPublicacion(pub)</code></strong>: retorna una Promise que resuelve con <code>pub</code> si tiene contenido, y rechaza con <code>Error('Contenido vacío')</code> si no
+          <span class="detail">Simula latencia con <code>setTimeout(..., 200)</code></span>
+        </li>
+        <li>
+          Función <strong><code>moderarContenido(pub)</code></strong>: retorna Promise. Rechaza si el contenido incluye la palabra <code>'spam'</code>. Si pasa, resuelve con <code>{ pub, aprobado: true }</code>
+          <span class="detail">Simula latencia con <code>setTimeout(..., 300)</code></span>
+        </li>
+        <li>
+          Función <strong><code>guardarEnFeed(ctx, feed)</code></strong>: retorna Promise. Usa <strong>destructuring en el parámetro</strong> <code>{ pub, aprobado }</code>. Llama a <code>feed.publicar(pub)</code> y resuelve con el feed actualizado
+          <span class="detail">Simula latencia con <code>setTimeout(..., 150)</code></span>
+        </li>
+        <li>
+          Encadena las 3 con <code>.then().then().then().catch()</code>
+        </li>
+        <li>
+          Prueba los 3 escenarios: publicación válida, contenido vacío, y contenido con 'spam'
+        </li>
+      </ul>
+    </div>
+
+    <div class="starter">
+      <h4>Código de inicio</h4>
+<pre><code><span class="kw">const</span> <span class="fn">validarPublicacion</span> = pub =&gt;
+  <span class="kw">new</span> <span class="cl">Promise</span>((resolve, reject) =&gt;
+    setTimeout(() =&gt; {
+      <span class="cm">// TODO: verificar que pub.contenido no esté vacío</span>
+      <span class="cm">// resolve(pub) o reject(new Error(...))</span>
+    }, <span class="nm">200</span>)
+  );
+
+<span class="kw">const</span> <span class="fn">moderarContenido</span> = pub =&gt;
+  <span class="kw">new</span> <span class="cl">Promise</span>((resolve, reject) =&gt;
+    setTimeout(() =&gt; {
+      <span class="cm">// TODO: verificar que no contenga 'spam'</span>
+      <span class="cm">// resolve({ pub, aprobado: true }) si pasa</span>
+    }, <span class="nm">300</span>)
+  );
+
+<span class="kw">const</span> <span class="fn">guardarEnFeed</span> = (ctx, feed) =&gt;
+  <span class="kw">new</span> <span class="cl">Promise</span>(resolve =&gt;
+    setTimeout(() =&gt; {
+      <span class="kw">const</span> { pub } = ctx;  <span class="cm">// destructuring</span>
+      <span class="cm">// TODO: agregar pub al feed y resolver</span>
+    }, <span class="nm">150</span>)
+  );
+
+<span class="cm">// Prueba con los 3 escenarios</span>
+<span class="kw">const</span> feed = <span class="kw">new</span> <span class="cl">Feed</span>();   <span class="cm">// asume Feed definida arriba</span>
+
+<span class="kw">const</span> pubValida  = <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'juanpa'</span>, contenido: <span class="st">'Hoy aprendí Promises y funcionan genial'</span>, hashtags: [<span class="st">'js'</span>] });
+<span class="kw">const</span> pubVacia   = <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'maria'</span>,  contenido: <span class="st">''</span>,                                         hashtags: [] });
+<span class="kw">const</span> pubSpam    = <span class="kw">new</span> <span class="cl">Publicacion</span>({ autor: <span class="st">'bot'</span>,    contenido: <span class="st">'Gana dinero rápido — solo spam aquí'</span>,       hashtags: [<span class="st">'spam'</span>] });
+
+<span class="cm">// Escenario 1: publicación válida</span>
+console.log(<span class="st">'📤 Publicando post válido...'</span>);
+<span class="fn">validarPublicacion</span>(pubValida)
+  .then(<span class="fn">moderarContenido</span>)
+  .then(ctx =&gt; <span class="fn">guardarEnFeed</span>(ctx, feed))
+  .then(() =&gt; console.log(<span class="st">`✅ Publicado. Feed tiene <span class="kw2">${feed.total}</span> post(s)`</span>))
+  .catch(e =&gt; console.log(<span class="st">'❌ Error 1:'</span>, e.message));
+
+<span class="cm">// Escenario 2 y 3 (pruébalos tú — usa setTimeout para no mezclar el output)</span>
+</code></pre>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        💡 Ver pista — reject dentro de setTimeout
+        <span class="arrow">▾</span>
+      </button>
+      <div class="hint-body">
+        <p>Para rechazar una Promise desde dentro de un <code>setTimeout</code>, usa el <code>reject</code> que recibiste como parámetro:</p>
+        <pre><code><span class="kw">new</span> <span class="cl">Promise</span>((resolve, reject) =&gt;
+  setTimeout(() =&gt; {
+    <span class="kw">if</span> (!pub.contenido) {
+      reject(<span class="kw">new</span> <span class="cl">Error</span>(<span class="st">'Contenido vacío'</span>));
+      <span class="kw">return</span>;  <span class="cm">// ← importante: salir del callback</span>
+    }
+    resolve(pub);
+  }, <span class="nm">200</span>)
+);</code></pre>
+        <p>El <code>return</code> después del <code>reject()</code> es importante — sin él el código sigue ejecutando y podría llamar a <code>resolve</code> también.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PROYECTO FINAL ══════════════ -->
+  <div class="final-project">
+    <div class="fp-header">
+      <div class="label">★ Proyecto Final · Integrador</div>
+      <h2>Sistema completo MiniBlog</h2>
+      <p>Construye la clase orquestadora que une todos los componentes anteriores en un sistema funcional</p>
+    </div>
+
+    <div class="fp-body">
+      <h3>Descripción</h3>
+      <p style="font-size: 13.5px; color: var(--ink2); line-height: 1.75; margin-bottom: 14px;">
+        Crea una clase <code>MiniBlog</code> que integre <code>Feed</code>, <code>Usuario</code> y el pipeline de Promises en un sistema cohesivo. La clase orquesta todas las operaciones y expone una API limpia para el exterior.
+      </p>
+
+      <h3>Clase MiniBlog</h3>
+      <ul class="req-list">
+        <li>
+          <strong>Private <code>#feed</code></strong> como instancia de <code>Feed</code>
+        </li>
+        <li>
+          <strong>Private <code>#usuarios</code></strong> como <code>Map</code> de <code>username → Usuario</code>
+        </li>
+        <li>
+          Método <strong><code>registrar(datosUsuario)</code></strong>: crea un <code>new Usuario()</code>, lo guarda en el Map y lo retorna
+          <span class="detail">Lanza <code>Error</code> si el username ya existe</span>
+        </li>
+        <li>
+          Método <strong><code>publicarPost(username, datosPost)</code></strong>: retorna una <strong>Promise</strong> que pasa por el pipeline completo: validar → moderar → guardar en feed
+          <span class="detail">Si el usuario no existe, rechaza con <code>Error('Usuario no encontrado')</code></span>
+        </li>
+        <li>
+          Método <strong><code>conectar(usernameA, usernameB)</code></strong>: hace que A siga a B y B siga a A
+        </li>
+        <li>
+          Método <strong><code>explorar(hashtag)</code></strong>: retorna publicaciones del feed filtradas por hashtag
+        </li>
+        <li>
+          Getter <strong><code>estadisticas()</code></strong>: retorna un objeto con:
+          <ul style="margin-top: 6px; margin-left: 16px; list-style: disc; font-size: 13px; display: flex; flex-direction: column; gap: 4px;">
+            <li><code>totalUsuarios</code> — tamaño del Map de usuarios</li>
+            <li><code>totalPosts</code> — tamaño del feed</li>
+            <li><code>totalLikes</code> — suma de todos los likes</li>
+            <li><code>trending</code> — top 3 hashtags del feed</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>Demo que debe funcionar</h3>
+<pre><code><span class="kw">const</span> blog = <span class="kw">new</span> <span class="cl">MiniBlog</span>();
+
+<span class="cm">// Registrar usuarios</span>
+<span class="kw">const</span> u1 = blog.<span class="fn">registrar</span>({ nombre: <span class="st">'Juan Pablo'</span>, username: <span class="st">'juanpa'</span>, bio: <span class="st">'Dev aprendiendo JS'</span> });
+<span class="kw">const</span> u2 = blog.<span class="fn">registrar</span>({ nombre: <span class="st">'María'</span>,      username: <span class="st">'maria'</span>  });
+<span class="kw">const</span> u3 = blog.<span class="fn">registrar</span>({ nombre: <span class="st">'Carlos'</span>,     username: <span class="st">'carlos'</span> });
+
+<span class="cm">// Conectar (se siguen mutuamente)</span>
+blog.<span class="fn">conectar</span>(<span class="st">'juanpa'</span>, <span class="st">'maria'</span>);
+blog.<span class="fn">conectar</span>(<span class="st">'maria'</span>,  <span class="st">'carlos'</span>);
+
+<span class="cm">// Publicar posts con Promises</span>
+blog.<span class="fn">publicarPost</span>(<span class="st">'juanpa'</span>, { contenido: <span class="st">'Map y Set son increíbles para estructuras de datos'</span>, hashtags: [<span class="st">'js'</span>, <span class="st">'es6'</span>] })
+  .then(() =&gt; blog.<span class="fn">publicarPost</span>(<span class="st">'maria'</span>, { contenido: <span class="st">'Terminé el ejercicio de Promises'</span>, hashtags: [<span class="st">'logro'</span>, <span class="st">'js'</span>] }))
+  .then(() =&gt; blog.<span class="fn">publicarPost</span>(<span class="st">'carlos'</span>, { contenido: <span class="st">'La herencia en POO me costó pero lo entendí'</span>, hashtags: [<span class="st">'poo'</span>, <span class="st">'logro'</span>] }))
+  .then(() =&gt; {
+    <span class="kw">const</span> { totalUsuarios, totalPosts, totalLikes, trending } = blog.estadisticas();
+    console.log(<span class="st">`
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MiniBlog · Estadísticas
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Usuarios:  <span class="kw2">${totalUsuarios}</span>
+  Posts:     <span class="kw2">${totalPosts}</span>
+  Likes:     <span class="kw2">${totalLikes}</span>
+  Trending:  <span class="kw2">${trending.map(([t]) => '#'+t).join(', ')}</span>
+━━━━━━━━━━━━━━━━━━━━━━━━━━`</span>);
+
+    console.log(<span class="st">'Posts con #js:'</span>, blog.<span class="fn">explorar</span>(<span class="st">'js'</span>).map(p =&gt; p.extracto));
+    console.log(<span class="st">'Seguidores de juanpa:'</span>, u1.seguidores);
+  })
+  .catch(e =&gt; console.log(<span class="st">'❌'</span>, e.message));
+</code></pre>
+
+      <div class="entrega">
+        <h4>Opción A — Todo en un archivo (básico)</h4>
+        <ol>
+          <li>Crea una carpeta <code>miniblog/</code> y dentro un archivo <code>main.js</code> con todas las clases juntas y el código de prueba al final</li>
+          <li>Abre la consola del navegador, pega el código y verifica que la demo funcione sin errores</li>
+          <li>Agrega al menos <strong>2 publicaciones extra</strong> y prueba el filtro por hashtag</li>
+          <li>Prueba el caso de error: intenta publicar con usuario inexistente y con contenido vacío</li>
+        </ol>
+      </div>
+
+      <div class="entrega" style="margin-top: 14px; border-left-color: var(--ink);">
+        <h4>Opción B — Con módulos ES6 (recomendado)</h4>
+        <ol>
+          <li>Crea la estructura de carpetas del diagrama de arriba: <code>models/</code>, <code>services/</code>, <code>MiniBlog.js</code>, <code>main.js</code>, <code>index.html</code></li>
+          <li>En cada archivo exporta la clase correspondiente: <code>export class Publicacion { }</code></li>
+          <li>En <code>MiniBlog.js</code> importa <code>Publicacion</code>, <code>Usuario</code> y <code>Feed</code> con <code>import { ... } from './ruta'</code></li>
+          <li>En <code>main.js</code> importa <code>MiniBlog</code> y ejecuta la demo</li>
+          <li>Abre el proyecto con <strong>Live Server</strong> (no abrir el archivo directamente) y prueba en la consola del navegador</li>
+          <li><strong>Desafío extra:</strong> Agrega un método <code>daLike(username, postId)</code> en <code>MiniBlog</code> que registre el like y use try/catch para manejar el caso de post no encontrado</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    Talento Digital para Chile · Módulo 5 · Frontend 2026 — Actividad Integradora L1+L2
+  </div>
+</footer>
+
+<script>
+  function toggleHint(btn) {
+    btn.classList.toggle('open');
+    const body = btn.nextElementSibling;
+    body.classList.toggle('visible');
+  }
+</script>
+</body>
+</html>
